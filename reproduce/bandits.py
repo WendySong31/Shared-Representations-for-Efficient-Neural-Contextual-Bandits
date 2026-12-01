@@ -78,8 +78,7 @@ def update_networks(x, action, reward, propensity, scores, hidden, w1, w2, sizes
 
 @njit(cache=True)
 def neural_run(x, y, order, start, rounds, sizes, rates, variant, seed,
-               gamma=.005, model_gamma=.1, drift_every=0,
-               nb3_all=True, marginal=False):
+               gamma=.005, model_gamma=.1, drift_every=0):
     np.random.seed(seed)
     k = 7
     m = len(sizes)
@@ -121,12 +120,6 @@ def neural_run(x, y, order, start, rounds, sizes, rates, variant, seed,
         reward = 1.0 if action == label else 0.0
         rewards[t] = int(reward)
         propensity = p[action]
-        if variant == 2 and marginal:
-            propensity = 0.0
-            for j in range(m):
-                for a in range(k):
-                    predict_one(row,active,w1,w2,sizes,j,a,scores,hidden)
-                propensity += model_p[0,j]*action_probs(scores[j], gamma)[action]
         # All configurations learn from the played action; compute only the
         # additional predictions needed for that update, before any mutation.
         for j in range(m):
@@ -138,10 +131,9 @@ def neural_run(x, y, order, start, rounds, sizes, rates, variant, seed,
             logw[0] -= np.max(logw[0])
         elif variant == 3:
             for a in range(k):
-                if nb3_all or a == action:
-                    j = selected[a]
-                    logw[a,j] += model_gamma*reward/(m*model_p[a,j])
-                    logw[a] -= np.max(logw[a])
+                j = selected[a]
+                logw[a,j] += model_gamma*reward/(m*model_p[a,j])
+                logw[a] -= np.max(logw[a])
     return rewards, logw, selections
 
 @njit(cache=True)

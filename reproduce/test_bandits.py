@@ -55,13 +55,4 @@ class BanditTests(unittest.TestCase):
             rewards=baseline_run(x,y,order,0,40,algorithm,42,drift_every=10)
             self.assertEqual(len(rewards),40)
 
-    def test_committee_interpretations(self):
-        x=np.ones((7,3),dtype=np.uint8);y=np.arange(7);order=np.arange(7)
-        sizes=np.array([1,2]);rates=np.array([.01,.1])
-        for variant,all_feedback,marginal in ((2,True,True),(3,False,False)):
-            result=neural_run(x,y,order,0,40,sizes,rates,variant,42,
-                              .005,.1,10,all_feedback,marginal)
-            self.assertEqual(len(result[0]),40)
-            self.assertTrue(np.all(np.isfinite(result[1])))
-
 if __name__=='__main__':unittest.main()

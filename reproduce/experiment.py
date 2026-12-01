@@ -36,8 +36,7 @@ def run_one(job):
         sizes = np.array([h for h,r in pairs],dtype=np.int64)
         rates = np.array([r for h,r in pairs],dtype=np.float64)
         rewards, logw, selections = neural_run(x,y,order,start,args['rounds'],sizes,rates,
-            variant,seed,args['gamma'],args['model_gamma'],drift,
-            args['nb3_feedback']=='all', args['nb2_propensity']=='marginal')
+            variant,seed,args['gamma'],args['model_gamma'],drift)
     else:
         rewards = baseline_run(x,y,order,start,args['rounds'],
             {'banditron':0,'linucb':1,'cts':2}[algorithm],seed,args['gamma'],drift,
@@ -66,8 +65,6 @@ def main():
     p.add_argument('--drift-every',type=int,default=500000)
     p.add_argument('--nb1-hidden',type=int,default=25)
     p.add_argument('--nb1-rate',type=float,default=.1)
-    p.add_argument('--nb3-feedback',choices=['all','selected'],default='all')
-    p.add_argument('--nb2-propensity',choices=['conditional','marginal'],default='conditional')
     p.add_argument('--alpha',type=float,default=1.)
     p.add_argument('--ts-scale',type=float,default=.1)
     p.add_argument('--workers',type=int,default=1)

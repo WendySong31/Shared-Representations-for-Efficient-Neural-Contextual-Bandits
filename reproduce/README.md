@@ -79,7 +79,7 @@ This checks all six algorithms in stationary and drifting conditions. The accele
 - Action exploration `0.005`; EXP3 configuration exploration `0.1`.
 - Stationary and non-stationary repeated streams; the paper's label rotation occurs every 500,000 rounds.
 
-Read `REPRODUCTION.md` before interpreting results. In particular, the paper leaves ambiguity in NeuralBandit3's EXP3 credit assignment and NeuralBandit2's update probabilities. Alternative interpretations are exposed as `--nb3-feedback` and `--nb2-propensity`, and baseline tuning defaults are documented rather than claimed to be author settings.
+Read `REPRODUCTION.md` before interpreting results. In particular, the paper leaves ambiguity in NeuralBandit3's EXP3 credit assignment and NeuralBandit2's update probabilities. The chosen interpretations and baseline tuning defaults are documented rather than claimed to be author settings.
 
 ## Long experiments — run manually only when ready
 
