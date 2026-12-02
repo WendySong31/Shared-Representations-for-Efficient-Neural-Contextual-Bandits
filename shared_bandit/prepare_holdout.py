@@ -12,6 +12,7 @@ SHA='614360d0257557dd1792834a85a1cdebfadc3c4f30b011d56afee7ffb5b15771'
 
 
 def split_indices(labels,seed=2026,test_fraction=.2):
+    # Split within each class so both sets preserve the class distribution.
     rng=np.random.default_rng(seed);train=[];test=[]
     for label in np.unique(labels):
         indices=rng.permutation(np.flatnonzero(labels==label))
@@ -21,6 +22,7 @@ def split_indices(labels,seed=2026,test_fraction=.2):
 
 
 def transform(raw,edges):
+    # Convert ten continuous features into five bins each and retain 44 indicators.
     result=np.zeros((len(raw),94),dtype=np.uint8)
     for j in range(10):
         bins=np.searchsorted(edges[:,j],raw[:,j],side='right')
@@ -32,6 +34,7 @@ def transform(raw,edges):
 def prepare(raw,seed=2026,test_fraction=.2):
     labels=raw[:,54].astype(np.int64)-1
     train_idx,test_idx=split_indices(labels,seed,test_fraction)
+    # Fit bin boundaries only on training rows to avoid using test-set features.
     edges=np.quantile(raw[train_idx,:10],[.2,.4,.6,.8],axis=0)
     return (transform(raw[train_idx],edges),labels[train_idx],
             transform(raw[test_idx],edges),labels[test_idx],train_idx,test_idx,edges)

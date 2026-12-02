@@ -23,6 +23,8 @@ def frozen_shared(x,y,sizes,logw,trunks,heads,gamma,model_gamma,label_shift):
     k=7;m=len(sizes)
     for i in range(len(y)):
         row=x[i];target=(int(y[i])+label_shift)%k
+        # Sum the probability of a correct action over all configurations,
+        # including the uniform exploration probability.
         expected=gamma/k
         for j in range(m):
             _,scores=predict(row,trunks[j],heads[j],sizes[j])
@@ -51,11 +53,13 @@ def run(job):
     args,condition,method,seed=job
     with np.load(args['data']) as d:
         x_train=d['x_train'];y_train=d['y_train'];x_test=d['x_test'];y_test=d['y_test']
+    # Seeds change the training order and model randomness, not the fixed split.
     rng=np.random.default_rng(seed);order=rng.permutation(len(y_train)).astype(np.int64)
     start=int(rng.integers(len(y_train)))
     sizes=np.array([h for h in (1,5,25,50,100) for r in (.01,.1,1.)],dtype=np.int64)
     rates=np.array([r for h in (1,5,25,50,100) for r in (.01,.1,1.)],dtype=np.float64)
     drift=args['drift_every'] if condition=='drift' else 0
+    # In the changing condition, test against the final training label mapping.
     label_shift=((args['rounds']-1)//drift)%7 if drift else 0
     dest=Path(args['output'])/condition/method/f'seed_{seed}.npz'
     dest.parent.mkdir(parents=True,exist_ok=True)
@@ -77,6 +81,7 @@ def run(job):
         selector=logw[0];evaluate=frozen_independent
     train_seconds=time.perf_counter()-begin
     begin=time.perf_counter()
+    # Evaluation uses the final weights and does not update on test examples.
     correct=evaluate(x_test,y_test,sizes,selector,trunks,heads,args['gamma'],args['model_gamma'],label_shift)
     test_seconds=time.perf_counter()-begin
     tmp=dest.with_suffix('.tmp.npz')

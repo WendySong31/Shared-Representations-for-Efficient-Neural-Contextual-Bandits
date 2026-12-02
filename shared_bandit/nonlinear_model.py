@@ -42,6 +42,7 @@ def update(row, action, reward, propensity, trunk, head_in, head_out, width, rat
     for h in range(width):
         for n in range(len(v)):dz[h]+=head_delta[n]*head_in[action,n,h]
         dz[h]*=z[h]*(1-z[h])
+    # Use the same optional inverse-probability cap as the linear-head model.
     multiplier=1./propensity
     if cap>0.:multiplier=min(multiplier,cap)
     step=rate*multiplier
@@ -66,6 +67,7 @@ def nonlinear_run(x,y,order,start,rounds,sizes,rates,seed,gamma=.005,
     for t in range(rounds):
         idx=order[(start+t)%len(order)];row=x[idx]
         pm=probabilities(logw,model_gamma);chosen=draw(pm);selections[chosen]+=1
+        # Share the encoder output, then score each action with its own MLP head.
         z=features(row,trunks[chosen],sizes[chosen]);scores=np.empty(k)
         for action in range(k):
             _,scores[action]=head_forward(z,head_in[chosen,action],head_out[chosen,action],sizes[chosen])
@@ -74,6 +76,7 @@ def nonlinear_run(x,y,order,start,rounds,sizes,rates,seed,gamma=.005,
         label=(int(y[idx])+(t//drift_every if drift_every else 0))%k
         reward=1. if action==label else 0.
         rewards[t]=int(reward)
+        # Feed the selected action's reward to each configuration.
         for j in range(m):
             update(row,action,reward,p[action],trunks[j],head_in[j],head_out[j],sizes[j],rates[j],cap)
         logw[chosen]+=model_gamma*reward/(m*pm[chosen]);logw-=np.max(logw)

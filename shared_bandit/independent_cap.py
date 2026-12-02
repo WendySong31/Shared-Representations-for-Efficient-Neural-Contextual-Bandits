@@ -68,6 +68,7 @@ def update_networks(x, action, reward, propensity, scores, hidden, w1, w2, sizes
     for j in range(len(sizes)):
         q = scores[j, action]
         delta = (reward-q)*q*(1-q)
+        # Apply the same optional cap used by the shared model for comparison.
         if weight_cap > 0.0:
             step = rates[j]*min(1.0/propensity, weight_cap)
         else:
@@ -98,6 +99,8 @@ def neural_train(x, y, order, start, rounds, sizes, rates, variant, seed,
         hidden = np.zeros((m,k,np.max(sizes)))
         selected = np.zeros(k, dtype=np.int64)
         model_p = np.zeros((len(logw),m))
+        # NB1 has one configuration, NB2 selects one for all actions, and
+        # NB3 selects a configuration independently for each action.
         if variant == 1:
             for a in range(k):
                 predict_one(row,active,w1,w2,sizes,0,a,scores,hidden)
@@ -128,6 +131,7 @@ def neural_train(x, y, order, start, rounds, sizes, rates, variant, seed,
         for j in range(m):
             predict_one(row,active,w1,w2,sizes,j,action,scores,hidden)
         update_networks(row, action, reward, propensity, scores, hidden, w1, w2, sizes, rates, weight_cap)
+        # Adjust EXP3 configuration preferences after the predictor updates.
         if variant == 2:
             j = selected[0]
             logw[0,j] += model_gamma*reward/(m*model_p[0,j])
