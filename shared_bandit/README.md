@@ -6,7 +6,11 @@ At action selection the chosen configuration predicts all seven actions. During 
 
 The implementation uses sigmoid activations, no bias, half squared error, selected-action inverse-probability weighting, the same configuration grid, and the same exploration and stream rules as the independent-network reproduction. Multiple configurations each keep their own encoder. The global EXP3 committee update follows the reproduction's documented interpretation. Only chosen-action rewards are used.
 
-From this directory, with dependencies from `../reproduce/requirements.txt` installed and its data prepared:
+First prepare the data and run the original-method experiments as described in
+[`../reproduce/README.md`](../reproduce/README.md), using its default
+`results/paper` output. The comparison below reads `nb1` and `nb2` results from
+that folder and expects the same seeds and settings. From this directory, with
+the dependencies installed:
 
 ```bash
 python -m unittest -v

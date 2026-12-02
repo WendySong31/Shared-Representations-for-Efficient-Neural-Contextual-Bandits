@@ -19,7 +19,7 @@ def read_runs(root,condition,method):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--shared',default='results/main')
-    p.add_argument('--baseline',default='../reproduce/results/full-reproduction')
+    p.add_argument('--baseline',default='../reproduce/results/paper')
     p.add_argument('--output',default='results/comparison')
     p.add_argument('--window',type=int,default=100000)
     p.add_argument('--stride',type=int,default=10000)
